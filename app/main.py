@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 
 from app.config.database import check_connection, client
+from app.routes.products import router as products_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -31,3 +32,4 @@ async def health_check():
 
     return {"status": "healthy", "message": "MongoDB connection successful."}
 
+app.include_router(products_router)
