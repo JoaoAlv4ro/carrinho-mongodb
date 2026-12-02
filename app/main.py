@@ -3,13 +3,18 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 
 from app.config.database import check_connection, client
+
+from app.services.cart_service import ensure_cart_indexes
+
 from app.routes.products import router as products_router
+from app.routes.carts import router as carts_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if not check_connection():
         raise RuntimeError("MongoDB connection failed on startup.")
     try:
+        ensure_cart_indexes()
         yield
     finally:
         client.close()
@@ -33,3 +38,4 @@ async def health_check():
     return {"status": "healthy", "message": "MongoDB connection successful."}
 
 app.include_router(products_router)
+app.include_router(carts_router)
